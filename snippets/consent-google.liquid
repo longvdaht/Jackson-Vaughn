@@ -1,0 +1,66 @@
+{%- comment -%}
+  Google Tag Manager (GTM-MTBS9NBJ) and gtag.js (G-GHSQ3KNP2D): loaded only after the visitor
+  consents to Analytics (Shopify Customer Privacy API, synced with Consentmo).
+  Regions without a consent requirement: analyticsProcessingAllowed() returns true, so they load right away.
+  Regions requiring consent: nothing is requested from Google until the visitor accepts.
+
+  Render after 'consent-mode-default' (it defines dataLayer, gtag and the region defaults).
+  The <noscript> GTM iframe in the body only runs when JavaScript is off, so it can stay.
+{%- endcomment -%}
+<script>
+  (function () {
+    var loaded = false;
+
+    function analyticsAllowed() {
+      try {
+        return !!(window.Shopify && Shopify.customerPrivacy && Shopify.customerPrivacy.analyticsProcessingAllowed());
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function loadGoogle() {
+      if (loaded) return;
+      loaded = true;
+
+      // Google Tag Manager
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, 'script', 'dataLayer', 'GTM-MTBS9NBJ');
+
+      // Google tag (gtag.js)
+      var tag = document.createElement('script');
+      tag.async = true;
+      tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-GHSQ3KNP2D';
+      document.head.appendChild(tag);
+
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', 'G-GHSQ3KNP2D');
+    }
+
+    function check() {
+      if (analyticsAllowed()) loadGoogle();
+    }
+
+    document.addEventListener('visitorConsentCollected', check);
+    check();
+    document.addEventListener('DOMContentLoaded', check);
+    window.addEventListener('load', function () {
+      check();
+      var tries = 0;
+      var timer = setInterval(function () {
+        check();
+        if (loaded || ++tries > 20) clearInterval(timer);
+      }, 500);
+    });
+  })();
+</script>
